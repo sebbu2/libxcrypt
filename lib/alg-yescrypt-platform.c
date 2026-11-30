@@ -18,6 +18,7 @@
  * SUCH DAMAGE.
  */
 
+#include "alg-yescrypt.h"
 #ifdef __unix__
 #include <sys/mman.h>
 #endif

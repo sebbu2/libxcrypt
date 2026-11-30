@@ -32,7 +32,11 @@
 struct crypt_internal
 {
   /* Alignment critical data members.  */
+#ifdef _MSC_VER
+  __declspec(align(16)) char alg_specific[ALG_SPECIFIC_SIZE];
+#else
   char alignas (alignof (max_align_t)) alg_specific[ALG_SPECIFIC_SIZE];
+#endif
   /* Not alignment critical data members.  */
   char output[CRYPT_OUTPUT_SIZE];
 };

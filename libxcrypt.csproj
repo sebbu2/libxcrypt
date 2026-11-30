@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <LibxcryptRoot>G:\dev\libxcrypt</LibxcryptRoot>
+    <DepsIncludeDir>G:\dev\deps\x64\include</DepsIncludeDir>
+    <BuildOutDir>$(LibxcryptRoot)\build-x64</BuildOutDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <LibxcryptSources Include="$(LibxcryptRoot)\lib\*.c"
+                      Exclude="$(LibxcryptRoot)\lib\gen-des-tables.c" />
+    <LibxcryptObjects Include="@(LibxcryptSources->'$(BuildOutDir)\%(Filename).obj')" />
+  </ItemGroup>
+
+  <Target Name="CompileLibxcrypt"
+          Inputs="@(LibxcryptSources)"
+          Outputs="@(LibxcryptObjects)">
+    <MakeDir Directories="$(BuildOutDir)" />
+    <Exec Command='cl.exe /nologo /c /W3 /O2 /MD /DHAVE_CONFIG_H /DNO_INLINE=__declspec(noinline) /I"$(DepsIncludeDir)" /I"$(LibxcryptRoot)\lib" /I"$(LibxcryptRoot)" /Fo"$(BuildOutDir)/" @(LibxcryptSources, &apos; &apos;)'
+          WorkingDirectory="$(LibxcryptRoot)" />
+  </Target>
+
+  <Target Name="LinkLibxcrypt"
+          DependsOnTargets="CompileLibxcrypt"
+          Inputs="@(LibxcryptObjects)"
+          Outputs="$(BuildOutDir)\libxcrypt.dll;$(BuildOutDir)\libxcrypt.lib;$(BuildOutDir)\libxcrypt_static.lib">
+    <Exec Command='link.exe /nologo /DLL /OPT:NOREF /OUT:"$(BuildOutDir)\libxcrypt.dll" /IMPLIB:"$(BuildOutDir)\libxcrypt.lib" @(LibxcryptObjects, &apos; &apos;) bcrypt.lib advapi32.lib'
+          WorkingDirectory="$(LibxcryptRoot)" />
+    <Exec Command='lib.exe /nologo /out:"$(BuildOutDir)\libxcrypt_static.lib" @(LibxcryptObjects, &apos; &apos;)'
+          WorkingDirectory="$(LibxcryptRoot)" />
+  </Target>
+
+  <Target Name="BuildNativeLibxcrypt"
+          BeforeTargets="BeforeBuild"
+          DependsOnTargets="LinkLibxcrypt" />
+
+</Project>

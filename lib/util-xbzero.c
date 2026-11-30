@@ -17,6 +17,9 @@
  */
 
 #include "crypt-port.h"
+#ifdef _MSC_VER
+#include <windows.h>
+#endif
 
 #if INCLUDE_explicit_bzero
 /* As long as this function is defined in a translation unit all by
@@ -37,7 +40,11 @@
 NO_INLINE void
 explicit_bzero (void *s, size_t len)
 {
+#ifdef _MSC_VER
+  SecureZeroMemory (s, len);
+#else
   s = memset (s, 0, len);
   asm volatile ("" : : "g" (s) : "memory");
+#endif
 }
 #endif

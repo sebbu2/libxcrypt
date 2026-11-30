@@ -95,9 +95,9 @@ sm3_be32dec_vect(uint32_t * dst, const uint8_t * src, size_t len)
 }
 
 static void
-sm3_transform(uint32_t state[static restrict 8],
-              const uint8_t block[static restrict 64],
-              uint32_t W[static restrict 64])
+sm3_transform(uint32_t *restrict state,
+              const uint8_t *restrict block,
+              uint32_t *restrict W)
 {
   register uint32_t A, B, C, D, E, F, G, H;
   uint32_t W00, W01, W02, W03, W04, W05, W06, W07,
@@ -288,7 +288,7 @@ sm3_init(sm3_ctx * ctx)
  */
 static void
 _sm3_update(sm3_ctx * ctx, const void * in, size_t len,
-            uint32_t tmp32[static restrict 72])
+            uint32_t *restrict tmp32)
 {
   uint32_t r;
   const uint8_t * src = in;
@@ -351,7 +351,7 @@ static const uint8_t PAD[64] =
 
 /* Add padding and terminating bit-count. */
 static void
-sm3_pad(sm3_ctx * ctx, uint32_t tmp32[static restrict 72])
+sm3_pad(sm3_ctx * ctx, uint32_t *restrict tmp32)
 {
   size_t r;
 
@@ -387,7 +387,7 @@ sm3_pad(sm3_ctx * ctx, uint32_t tmp32[static restrict 72])
  */
 static void
 _sm3_final(uint8_t digest[32], sm3_ctx * ctx,
-           uint32_t tmp32[static restrict 72])
+           uint32_t *restrict tmp32)
 {
 
   /* Add padding. */

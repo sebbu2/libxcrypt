@@ -15,6 +15,11 @@
  */
 
 #include "crypt-port.h"
+#ifdef _WIN32
+#include <windows.h>
+#include <bcrypt.h>
+#endif
+
 
 #include <errno.h>
 #include <stdlib.h>
@@ -73,6 +78,13 @@ get_random_bytes(void *buf, size_t buflen)
   /* To eliminate the possibility of one of the primitives below failing
      with EFAULT, force a crash now if the buffer is unwritable.  */
   explicit_bzero (buf, buflen);
+
+#ifdef _WIN32
+  if (BCRYPT_SUCCESS(BCryptGenRandom(NULL, (PUCHAR)buf, (ULONG)buflen, BCRYPT_USE_SYSTEM_PREFERRED_RNG)))
+    return true;
+  errno = EIO;
+  return false;
+#endif
 
 #ifdef HAVE_ARC4RANDOM_BUF
   /* arc4random_buf, if it exists, can never fail.  */
